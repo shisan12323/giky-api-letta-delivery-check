@@ -12,14 +12,14 @@ jobs:
           persist-credentials: false
       - name: Prepare exact Letta CLI
         run: npm install --prefix "$RUNNER_TEMP/letta-cli" --ignore-scripts --no-audit --no-fund @letta-ai/letta-code@0.34.91
-      - name: Install exact public Git tag in an empty home
+      - name: Install the advertised public Git URL in an empty home
         run: |
           export HOME="$RUNNER_TEMP/public-letta-home"
           export LETTA_DISABLE_TELEMETRY=1
           export GIT_TERMINAL_PROMPT=0
           mkdir -p "$HOME"
-          "$RUNNER_TEMP/letta-cli/node_modules/.bin/letta" install git:github.com/shisan12323/giky-api-letta-delivery-check@v0.1.0
+          "$RUNNER_TEMP/letta-cli/node_modules/.bin/letta" install git:github.com/shisan12323/giky-api-letta-delivery-check
           installed=$(find "$HOME/.letta" -name delivery-check.mjs -type f -print -quit)
           test -n "$installed"
           cmp "$installed" mods/delivery-check.mjs
-          echo "Letta Code 0.34.91 installed the exact public Git tag v0.1.0."
+          echo "Letta Code 0.34.91 installed the advertised Git URL, matching the packaged source."
