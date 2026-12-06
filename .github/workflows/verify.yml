@@ -1,0 +1,29 @@
+name: Verify Letta delivery mod
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install exact Letta Code runtime
+        run: |
+          node --version
+          npm install --prefix "$RUNNER_TEMP/letta-cli" --ignore-scripts --no-audit --no-fund @letta-ai/letta-code@0.34.91
+      - name: Install locally with native CLI and exercise command fixture without networking
+        run: |
+          mkdir -p "$RUNNER_TEMP/letta-home"
+          sudo unshare --net --setgid "$(id -g)" --setuid "$(id -u)" env "PATH=$PATH" "HOME=$RUNNER_TEMP/letta-home" LETTA_DISABLE_TELEMETRY=1 bash -ec '
+            cli="$1/letta-cli/node_modules/.bin/letta"
+            "$cli" --version
+            "$cli" install "$PWD"
+            installed=$(find "$HOME/.letta" -name delivery-check.mjs -type f -print -quit)
+            test -n "$installed"
+            cmp "$installed" mods/delivery-check.mjs
+            node verify.mjs
+            echo "Letta Code installed the exact native mod package."
+          ' bash "$RUNNER_TEMP"

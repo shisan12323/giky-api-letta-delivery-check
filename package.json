@@ -1,0 +1,20 @@
+{
+  "name": "giky-api-letta-delivery-check",
+  "version": "0.1.0",
+  "description": "Summarize the status and completeness of an existing Giky API media delivery",
+  "homepage": "https://gikyapi.com/",
+  "type": "module",
+  "keywords": [
+    "letta-package",
+    "letta-mod"
+  ],
+  "letta": {
+    "manifestVersion": 1,
+    "mods": [
+      "./mods/delivery-check.mjs"
+    ],
+    "capabilities": [
+      "commands"
+    ]
+  }
+}
