@@ -1,0 +1,25 @@
+name: Verify public Letta Git install
+on: [push]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare exact Letta CLI
+        run: npm install --prefix "$RUNNER_TEMP/letta-cli" --ignore-scripts --no-audit --no-fund @letta-ai/letta-code@0.34.91
+      - name: Install exact public Git tag in an empty home
+        run: |
+          export HOME="$RUNNER_TEMP/public-letta-home"
+          export LETTA_DISABLE_TELEMETRY=1
+          export GIT_TERMINAL_PROMPT=0
+          mkdir -p "$HOME"
+          "$RUNNER_TEMP/letta-cli/node_modules/.bin/letta" install git:github.com/shisan12323/giky-api-letta-delivery-check@v0.1.0
+          installed=$(find "$HOME/.letta" -name delivery-check.mjs -type f -print -quit)
+          test -n "$installed"
+          cmp "$installed" mods/delivery-check.mjs
+          echo "Letta Code 0.34.91 installed the exact public Git tag v0.1.0."
